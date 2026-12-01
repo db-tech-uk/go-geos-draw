@@ -4,8 +4,8 @@ github.com/alecthomas/repr v0.5.4 h1:OVP7JEcuzU9CCDsT6STCr3rg17oQfWILtPWd2EG0uN4
 github.com/alecthomas/repr v0.5.4/go.mod h1:Fr0507jx4eOXV7AlPV6AVZLYrLIuIeSOWtW57eE/O/4=
 github.com/db-tech-uk/csync v1.0.3 h1:WNago+WSsU8emvTsgfO5P4JMHLNoPIhB/9BQSkhCsuc=
 github.com/db-tech-uk/csync v1.0.3/go.mod h1:zaTHHYVj1zCzBCBJ/+K6XwSasGdgbr3pwJaRelZmAZ0=
-github.com/db-tech-uk/go-draw v1.0.1 h1:enBiwoeSBbltAoI+zk3Y651ldKRtJKE4STjPoApyP18=
-github.com/db-tech-uk/go-draw v1.0.1/go.mod h1:/B+FGQzCM3IK/CfiLoJesrKMKa4TrxZAkD/+GLeUYQU=
+github.com/db-tech-uk/go-draw v1.1.0 h1:qjEtXu4SO3Ml7B+k6QfCE51okQECNvuMXbBvZ/gzD6M=
+github.com/db-tech-uk/go-draw v1.1.0/go.mod h1:V7XJNzd/7nBmU82RCcluMkRGM5ziPHA9+8kQNPwWiLY=
 github.com/db-tech-uk/go-text v1.1.0 h1:zT7ZCsgLTrO1YehECiaM6YdCP3c4+NLRI87KyBSUVXQ=
 github.com/db-tech-uk/go-text v1.1.0/go.mod h1:e/WSSfk1H2u/5h/n/hc5K1/DxS1uXiV8dTcngyTjBqg=
 github.com/go-gl/gl v0.0.0-20180407155706-68e253793080/go.mod h1:482civXOzJJCPzJ4ZOX/pwvXBWSnzD4OKMdH4ClKGbk=
