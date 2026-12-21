@@ -116,30 +116,42 @@ func DrawCoordLine(gc draw2d.GraphicContext, lineCoords [][]float64, lineWidth f
 	return nil
 }
 
+// DrawPolygon fills a polygon and strokes all its rings. The exterior and
+// interior rings are drawn as one path and filled even-odd, so holes (an island
+// in a lake, a courtyard in a building) are left unpainted and show whatever
+// was drawn beneath them. Holes were once filled white, over anything beneath
+// them and whatever the background.
 func DrawPolygon(gc draw2d.GraphicContext, g *geos.Geom, fillColor color.Color, strokeColor color.Color, strokeWidth float64, scale func(x, y float64) (float64, float64)) error {
+	if err := ringPath(gc, g.ExteriorRing(), scale); err != nil {
+		return err
+	}
+
+	for i := range g.NumInteriorRings() {
+		if err := ringPath(gc, g.InteriorRing(i), scale); err != nil {
+			return err
+		}
+	}
+
+	gc.SetFillRule(draw2d.FillRuleEvenOdd)
 	gc.SetFillColor(fillColor)
 	gc.SetStrokeColor(strokeColor)
 	gc.SetLineWidth(strokeWidth)
-
-	// exterior ring
-	cs := GetPoints(g.ExteriorRing())
-
-	err := lineCoordSeq(gc, cs, scale)
-	if err != nil {
-		return (err)
-	}
 	gc.FillStroke()
-	// interior rings...
 
-	n := g.NumInteriorRings()
-	for i := 0; i < n; i++ {
-		err = lineCoordSeq(gc, GetPoints(g.InteriorRing(i)), scale)
-		if err != nil {
-			return (err)
-		}
-		gc.SetFillColor(color.White)
-		gc.FillStroke()
+	return nil
+}
+
+// ringPath adds a polygon ring to the current path, closed.
+func ringPath(gc draw2d.GraphicContext, ring *geos.Geom, scale func(x, y float64) (float64, float64)) error {
+	cs := GetPoints(ring)
+	if cs == nil || len(*cs) == 0 {
+		return nil
 	}
+
+	if err := lineCoordSeq(gc, cs, scale); err != nil {
+		return err
+	}
+	gc.Close()
 
 	return nil
 }
