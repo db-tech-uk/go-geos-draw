@@ -430,3 +430,63 @@ func BenchmarkScaleLine(b *testing.B) {
 		}
 	}
 }
+
+// A polygon's holes are left unpainted, showing what is beneath them (here
+// green ground), not filled white; every ring is outlined.
+func TestDrawPolygonLeavesHolesUnpainted(t *testing.T) {
+	ground := color.RGBA{0xD1, 0xF0, 0xCE, 0xFF}
+	fill := color.RGBA{0xFB, 0xE0, 0xBF, 0xFF}
+	outline := color.RGBA{0x99, 0x88, 0x78, 0xFF}
+	noScale := func(x, y float64) (float64, float64) { return x, y }
+
+	tests := map[string]struct {
+		wkt   string
+		holes [][2]int // points inside a hole
+		solid [][2]int // points inside the polygon, outside any hole
+		edges [][2]int // points on a hole's edge
+	}{
+		"building with a courtyard": {
+			wkt:   "POLYGON((10 10,90 10,90 90,10 90,10 10),(30 30,70 30,70 70,30 70,30 30))",
+			holes: [][2]int{{50, 50}},
+			solid: [][2]int{{20, 50}, {80, 80}},
+			edges: [][2]int{{30, 50}, {50, 70}},
+		},
+		"lake with two islands": {
+			wkt:   "POLYGON((5 5,95 5,95 95,5 95,5 5),(15 15,35 15,35 35,15 35,15 15),(60 60,85 60,85 85,60 85,60 60))",
+			holes: [][2]int{{25, 25}, {72, 72}},
+			solid: [][2]int{{50, 50}, {10, 90}},
+			edges: [][2]int{{15, 25}, {85, 72}},
+		},
+	}
+
+	for name, tt := range tests {
+		m := image.NewRGBA(image.Rect(0, 0, 100, 100))
+		draw.Draw(m, m.Bounds(), &image.Uniform{ground}, image.Point{}, draw.Src)
+		gc := draw2dimg.NewGraphicContext(m)
+
+		g, err := gctx.NewGeomFromWKT(tt.wkt)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if err := DrawPolygon(gc, g, fill, outline, 1, noScale); err != nil {
+			t.Fatal(err)
+		}
+
+		for _, p := range tt.holes {
+			if got := m.RGBAAt(p[0], p[1]); got != ground {
+				t.Errorf("%s: hole at %v is %v, want the ground %v", name, p, got, ground)
+			}
+		}
+		for _, p := range tt.solid {
+			if got := m.RGBAAt(p[0], p[1]); got != fill {
+				t.Errorf("%s: polygon at %v is %v, want the fill %v", name, p, got, fill)
+			}
+		}
+		for _, p := range tt.edges {
+			if got := m.RGBAAt(p[0], p[1]); got == ground || got == fill {
+				t.Errorf("%s: hole edge at %v is %v, want the outline", name, p, got)
+			}
+		}
+	}
+}
