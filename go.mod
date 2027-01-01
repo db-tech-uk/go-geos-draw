@@ -7,7 +7,7 @@ require (
 	github.com/db-tech-uk/go-text v1.1.2
 	github.com/llgcode/draw2d v0.0.0-20210904075650-80aa0a2a901d
 	github.com/twpayne/go-geos v0.23.0
-	golang.org/x/image v0.48.0
+	golang.org/x/image v0.49.0
 )
 
 require (
